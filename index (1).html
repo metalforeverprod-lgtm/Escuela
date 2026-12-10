@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escuela Taekwon-do ITF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taekwon-do">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--p:#c8102e;--s:#0b3d91;--bg:#f4f5f8;--card:#fff;--tx:#14161a;--mu:#6b7280;--bd:#e3e5ea}
+@media(prefers-color-scheme:dark){:root{--bg:#101216;--card:#1b1e24;--tx:#f1f2f4;--mu:#9aa1ad;--bd:#2c313a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
+header{background:var(--p);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--s)}
+header img{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#fff2}
+header b{font-size:18px;display:block}header span{font-size:12px;opacity:.9}
+main{padding:14px;max-width:720px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.st{display:flex;gap:12px;align-items:center;cursor:pointer}.st>div:nth-child(2){flex:1;min-width:0}
+.av{width:46px;height:46px;border-radius:50%;background:var(--s);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;object-fit:cover;flex:none}
+.mu{color:var(--mu);font-size:13px}.nm{font-weight:600}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.ok{background:#16a34a22;color:#16a34a}.no{background:#dc262622;color:#dc2626}.off{background:var(--bd);color:var(--mu)}
+button,.btn2{font:inherit;border:0;border-radius:10px;padding:11px 14px;cursor:pointer}
+.btn{background:var(--p);color:#fff;font-weight:600}.btn2{background:var(--bd);color:var(--tx);display:inline-block}
+.full{width:100%;margin-bottom:10px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input[type=color]{padding:2px;height:42px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:8px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:12px 4px;font-size:12px}
+nav button.on{color:var(--p);font-weight:700}nav i{display:block;font-style:normal;font-size:20px}
+#md{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#md.show{display:flex}#md>div{background:var(--card);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+h3{margin:0 0 12px}.ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sum{display:flex;gap:8px;margin-bottom:10px}.sum .card{flex:1;margin:0;text-align:center}.sum b{font-size:16px;display:block}
+.pr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.sw{display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);margin-right:6px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;display:none;z-index:30;max-width:90%;text-align:center}
+.ico{width:96px;height:96px;border-radius:22px;border:1px solid var(--bd);object-fit:cover}
+</style></head>
+<body>
+<header id="hd"></header><main id="app"></main>
+<nav><button data-t="al"><i>👥</i>Alumnos</button><button data-t="pg"><i>💰</i>Pagos</button><button data-t="cf"><i>⚙️</i>Ajustes</button></nav>
+<div id="md"><div id="mb"></div></div><div id="toast"></div>
+<script>
+const BELTS=['10º gup – blanco','9º gup – blanco punta amarilla','8º gup – amarillo','7º gup – amarillo punta verde','6º gup – verde','5º gup – verde punta azul','4º gup – azul','3º gup – azul punta roja','2º gup – rojo','1º gup – rojo punta negra','1º Dan','2º Dan','3º Dan'];
+const K='escuela-itf-v1';
+const S={students:[],cfg:{name:'Mi Escuela',sub:'Taekwon-do ITF',logo:'',p:'#c8102e',s:'#0b3d91',cuota:0,cats:'Infantil, Juvenil, Adulto',iconSrc:'',iconBg:'#c8102e',icons:null},tab:'al',q:'',f:'Activos',mes:''};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ym=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const money=n=>'$'+(+n||0).toLocaleString('es-AR');
+const nid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+S.mes=ym();
+let armed=null,tmp='',dip=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
+function arm(k,fn){if(armed===k){armed=null;fn()}else{armed=k;toast('Tocá de nuevo para confirmar');setTimeout(()=>armed=null,3000)}}
+/* ---- datos (se guardan en este dispositivo) ---- */
+try{const j=JSON.parse(localStorage.getItem(K)||'{}');if(j.students)S.students=j.students;if(j.cfg)Object.assign(S.cfg,j.cfg)}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify({students:S.students,cfg:S.cfg}))}catch(e){toast('No hay espacio para guardar. Hacé una copia de seguridad.')}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+function resize(file,max,type){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL(type,.8))};i.src=r.result};r.readAsDataURL(file)})}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+/* ---- marca, icono e instalación ---- */
+function drawIcon(src,size,bg,scale){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,size,size);const b=size*scale,r=Math.min(b/i.width,b/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,(size-w)/2,(size-h)/2,w,h);res(c.toDataURL('image/png'))};i.src=src})}
+function brand(){
+  const c=S.cfg,r=document.documentElement.style;r.setProperty('--p',c.p);r.setProperty('--s',c.s);
+  document.querySelector('meta[name=theme-color]').content=c.p;
+  document.title=c.name;
+  if(c.icons){
+    const base=new URL('./',location.href).href;
+    const m={id:base,name:c.name,short_name:c.name.slice(0,12),description:'Gestión de alumnos y pagos',lang:'es-AR',start_url:base,scope:base,display:'standalone',orientation:'portrait',background_color:'#ffffff',theme_color:c.p,icons:[{src:c.icons.i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:c.icons.i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:c.icons.mask,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+    document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+    document.querySelector('link[rel=apple-touch-icon]').href=c.icons.apple;
+    document.querySelector('link[rel=icon]').href=c.icons.i192;
+  }
+}
+async function applyIcon(){
+  const src=S.cfg.iconSrc||S.cfg.logo;if(!src)return toast('Elegí una imagen o subí el logo primero');
+  const bg=S.cfg.iconBg;
+  S.cfg.icons={i192:await drawIcon(src,192,bg,.8),i512:await drawIcon(src,512,bg,.8),mask:await drawIcon(src,512,bg,.6),apple:await drawIcon(src,180,bg,.8)};
+  save();brand();toast('Icono listo. Desinstalá la app y volvé a instalarla para verlo.');
+}
+function resetIcon(){S.cfg.icons=null;S.cfg.iconSrc='';save();toast('Volvió el icono original. Recargá la página.');render()}
+async function prevIcon(){const e=$('#ip');if(!e)return;const src=S.cfg.iconSrc||S.cfg.logo;e.src=src?await drawIcon(src,192,S.cfg.iconBg,.8):'icon-192.png'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(S.tab==='cf')render()});
+addEventListener('appinstalled',()=>{dip=null;render()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function doInstall(){if(!dip)return;dip.prompt();await dip.userChoice;dip=null;render()}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---- interfaz ---- */
+const av=s=>s.foto?`<img class="av" src="${esc(s.foto)}" alt="">`:`<div class="av">${esc((s.nombre||'?')[0].toUpperCase())}</div>`;
+const debe=s=>s.activo!==false&&!(s.pagos||[]).some(p=>p.tipo==='Cuota'&&p.mes===ym());
+const tag=(s,l)=>s.activo===false?'<span class="tag off">Inactivo</span>':debe(s)?`<span class="tag no">${l}</span>`:'<span class="tag ok">Al día</span>';
+const openM=h=>{$('#mb').innerHTML=h;$('#md').classList.add('show')};
+const closeM=()=>$('#md').classList.remove('show');
+$('#md').addEventListener('click',e=>{if(e.target.id==='md')closeM()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();scrollTo(0,0)});
+const g=id=>{const e=$('#'+id);return e?e.value.trim():''};
+function render(){
+  const c=S.cfg;brand();
+  $('#hd').innerHTML=(c.logo?`<img src="${esc(c.logo)}" alt="">`:'<span style="font-size:34px">🥋</span>')+`<div><b>${esc(c.name)}</b><span>${esc(c.sub)}</span></div>`;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  $('#app').innerHTML=({al:vAl,pg:vPg,cf:vCf})[S.tab]();
+  if(S.tab==='al')list();if(S.tab==='cf')prevIcon();
+}
+function vAl(){return `<button class="btn full" onclick="stForm('')">＋ Nuevo alumno</button><div class="row" style="margin-bottom:10px"><input placeholder="Buscar alumno…" value="${esc(S.q)}" oninput="S.q=this.value;list()" style="flex:2"><select onchange="S.f=this.value;list()">${['Activos','Inactivos','Todos'].map(x=>`<option${x===S.f?' selected':''}>${x}</option>`).join('')}</select></div><div id="list"></div>`}
+function list(){
+  const q=S.q.toLowerCase(),a=S.students.filter(s=>(s.nombre||'').toLowerCase().includes(q)&&(S.f==='Todos'||(S.f==='Inactivos')===(s.activo===false))).sort((x,y)=>(x.nombre||'').localeCompare(y.nombre||''));
+  $('#list').innerHTML=a.length?a.map(s=>`<div class="card st" onclick="showS('${s.id}')">${av(s)}<div><div class="nm">${esc(s.nombre)}</div><div class="mu">${[s.edad&&s.edad+' años',s.cat,s.cin].filter(Boolean).map(esc).join(' · ')}</div></div>${tag(s,'Debe cuota')}</div>`).join(''):`<p class="mu">${S.students.length?'No hay alumnos con ese filtro.':'Todavía no cargaste alumnos. Tocá “Nuevo alumno”.'}</p>`;
+}
+function showS(id){
+  const s=S.students.find(x=>x.id===id);if(!s)return;
+  const f=(l,v)=>v?`<div class="pr"><span class="mu">${l}</span><span>${esc(v)}</span></div>`:'';
+  const ps=(s.pagos||[]).slice().sort((a,b)=>b.mes.localeCompare(a.mes));
+  openM(`<div class="ph">${av(s)}<div><h3 style="margin:0">${esc(s.nombre)}</h3>${tag(s,'Debe cuota del mes')}</div></div>
+  ${f('Edad',s.edad&&s.edad+' años')}${f('Peso',s.peso&&s.peso+' kg')}${f('Categoría',s.cat)}${f('Cinturón',s.cin)}${f('Teléfono',s.tel)}${f('Madre',s.madre)}${f('Padre',s.padre)}${f('Comenzó',s.inicio)}${f('Notas',s.notas)}
+  <h3 style="margin-top:16px">Pagos</h3>${ps.length?ps.map(p=>`<div class="pr"><span>${esc(p.tipo)}${p.concepto?' – '+esc(p.concepto):''}<br><span class="mu">${esc(p.mes)}</span></span><span>${money(p.monto)} <button class="btn2" style="padding:4px 9px" onclick="arm('p${p.id}',()=>delPay('${s.id}','${p.id}'))">✕</button></span></div>`).join(''):'<p class="mu">Sin pagos registrados.</p>'}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="payForm('${s.id}')">Registrar pago</button><button class="btn2" onclick="stForm('${s.id}')">Editar</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn2" onclick="closeM()">Cerrar</button><button class="btn2" onclick="arm('s${s.id}',()=>delS('${s.id}'))">Eliminar alumno</button></div>`);
+}
+function stForm(id){
+  const s=S.students.find(x=>x.id===id)||{};tmp=s.foto||'';
+  const cats=S.cfg.cats.split(',').map(x=>x.trim()).filter(Boolean);
+  const opt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  const inp=(l,i,v,t='text',x='')=>`<label>${l}<input id="${i}" type="${t}" ${x} value="${esc(v)}"></label>`;
+  openM(`<h3>${id?'Editar alumno':'Nuevo alumno'}</h3>
+  <div class="ph"><div id="pv">${av({foto:tmp,nombre:s.nombre})}</div><label class="btn2" style="margin:0">📷 Foto<input type="file" accept="image/*" hidden onchange="pickPh(this)"></label></div>
+  ${inp('Nombre completo','f_n',s.nombre)}
+  <label>Estado<select id="f_a"><option${s.activo===false?'':' selected'}>Activo</option><option${s.activo===false?' selected':''}>Inactivo</option></select></label>
+  <div class="row">${inp('Edad','f_e',s.edad,'number')}${inp('Peso (kg)','f_w',s.peso,'number','step="0.1"')}</div>
+  <div class="row"><label>Categoría<select id="f_c">${opt(cats,s.cat)}</select></label><label>Cinturón<select id="f_b">${opt(BELTS,s.cin)}</select></label></div>
+  ${inp('Teléfono','f_t',s.tel,'tel')}${inp('Nombre de la madre','f_m',s.madre)}${inp('Nombre del padre','f_p',s.padre)}${inp('Fecha de inicio','f_i',s.inicio,'date')}
+  <label>Notas<textarea id="f_o" rows="2">${esc(s.notas)}</textarea></label>
+  <div class="row"><button class="btn" onclick="saveS('${id}')">Guardar</button><button class="btn2" onclick="closeM()">Cancelar</button></div>`);
+}
+async function pickPh(i){if(!i.files[0])return;tmp=await resize(i.files[0],220,'image/jpeg');$('#pv').innerHTML=av({foto:tmp})}
+function saveS(id){
+  if(!g('f_n'))return toast('Falta el nombre');
+  const old=S.students.find(x=>x.id===id),s={id:old?old.id:nid(),pagos:old?old.pagos||[]:[],nombre:g('f_n'),activo:g('f_a')!=='Inactivo',edad:g('f_e'),peso:g('f_w'),cat:g('f_c'),cin:g('f_b'),tel:g('f_t'),madre:g('f_m'),padre:g('f_p'),inicio:g('f_i'),notas:g('f_o'),foto:tmp};
+  if(old)Object.assign(old,s);else S.students.push(s);
+  save();closeM();render();
+}
+function delS(id){S.students=S.students.filter(x=>x.id!==id);save();closeM();render()}
+let pk='Cuota';
+function payForm(sid){
+  const opts=S.students.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(s=>`<option value="${s.id}"${s.id===sid?' selected':''}>${esc(s.nombre)}</option>`).join('');
+  if(!opts)return toast('Primero cargá un alumno');
+  pk='Cuota';
+  openM(`<h3>Registrar pago</h3><label>Alumno<select id="y_s">${opts}</select></label>
+  <div class="row" style="margin-bottom:10px"><button id="k1" class="btn" onclick="setK('Cuota')">Cuota</button><button id="k2" class="btn2" onclick="setK('Indumentaria')">Indumentaria</button></div>
+  <label id="y_cl" style="display:none">Detalle (dobok, cinturón, protecciones…)<input id="y_c"></label>
+  <label>Período<input id="y_m" type="month" value="${ym()}"></label>
+  <label>Monto<input id="y_a" type="number" inputmode="decimal" value="${S.cfg.cuota||''}"></label>
+  <div class="row"><button class="btn" onclick="savePay()">Guardar</button><button class="btn2" onclick="closeM()">Cancelar</button></div>`);
+}
+function setK(k){pk=k;$('#k1').className=k==='Cuota'?'btn':'btn2';$('#k2').className=k==='Cuota'?'btn2':'btn';$('#y_cl').style.display=k==='Cuota'?'none':'block';if(k==='Cuota')$('#y_a').value=S.cfg.cuota||''}
+function savePay(){
+  const s=S.students.find(x=>x.id===g('y_s'));if(!s||!g('y_a'))return toast('Falta el monto');
+  (s.pagos=s.pagos||[]).push({id:nid(),tipo:pk,concepto:pk==='Cuota'?'':g('y_c'),mes:g('y_m')||ym(),monto:+g('y_a')});
+  save();closeM();render();
+}
+function delPay(sid,pid){const s=S.students.find(x=>x.id===sid);s.pagos=s.pagos.filter(p=>p.id!==pid);save();showS(sid);render()}
+function vPg(){
+  const all=S.students.flatMap(s=>(s.pagos||[]).filter(p=>p.mes===S.mes).map(p=>({...p,n:s.nombre})));
+  const sum=t=>all.filter(p=>p.tipo===t).reduce((a,p)=>a+p.monto,0);
+  const sin=S.students.filter(s=>s.activo!==false&&!(s.pagos||[]).some(p=>p.tipo==='Cuota'&&p.mes===S.mes));
+  return `<input type="month" value="${S.mes}" onchange="S.mes=this.value||ym();render()" style="margin-bottom:10px">
+  <div class="sum"><div class="card"><span class="mu">Cuotas</span><b>${money(sum('Cuota'))}</b></div><div class="card"><span class="mu">Indumentaria</span><b>${money(sum('Indumentaria'))}</b></div><div class="card"><span class="mu">Total</span><b>${money(sum('Cuota')+sum('Indumentaria'))}</b></div></div>
+  <button class="btn full" onclick="payForm('')">＋ Registrar pago</button>
+  <div class="card"><b>Pagos del mes</b>${all.length?all.map(p=>`<div class="pr"><span>${esc(p.n)}<br><span class="mu">${esc(p.tipo)}${p.concepto?' – '+esc(p.concepto):''}</span></span><b>${money(p.monto)}</b></div>`).join(''):'<p class="mu">Sin pagos en este período.</p>'}</div>
+  <div class="card"><b>Sin cuota en este período (${sin.length})</b>${sin.map(s=>`<div class="pr"><span>${esc(s.nombre)}</span><span class="mu">${esc(s.tel||'')}</span></div>`).join('')||'<p class="mu">Todos al día 🎉</p>'}</div>`;
+}
+function vCf(){
+  const c=S.cfg,pre=[['#c8102e','#0b3d91'],['#111111','#d4a017'],['#15803d','#111111'],['#0b3d91','#c8102e']];
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const inst=standalone()?'<p>✅ Ya estás usando la app instalada.</p>':dip?'<button class="btn full" onclick="doInstall()">📲 Instalar app</button>':ios?'<p>En iPhone: tocá el botón Compartir de Safari y elegí <b>Agregar a pantalla de inicio</b>.</p>':'<p>Abrí el menú del navegador (⋮) y elegí <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.</p>';
+  return `<div class="card"><b>Instalar en el celular</b><div style="margin-top:8px">${inst}</div></div>
+  <div class="card"><label>Nombre de la escuela<input value="${esc(c.name)}" onchange="S.cfg.name=this.value;save();render()"></label>
+  <label>Subtítulo<input value="${esc(c.sub)}" onchange="S.cfg.sub=this.value;save();render()"></label>
+  <label>Logo</label><div class="ph">${c.logo?`<img src="${esc(c.logo)}" alt="" style="width:60px;height:60px;object-fit:contain">`:'<span style="font-size:34px">🥋</span>'}<label class="btn2" style="margin:0">Subir logo<input type="file" accept="image/*" hidden onchange="pickLogo(this)"></label>${c.logo?'<button class="btn2" onclick="S.cfg.logo=\'\';save();render()">Quitar</button>':''}</div></div>
+  <div class="card"><b>Colores</b><div style="margin:10px 0">${pre.map(x=>`<span class="sw" style="background:linear-gradient(135deg,${x[0]} 50%,${x[1]} 50%)" onclick="S.cfg.p='${x[0]}';S.cfg.s='${x[1]}';save();render()"></span>`).join('')}</div>
+  <div class="row"><label>Principal<input type="color" value="${c.p}" onchange="S.cfg.p=this.value;save();render()"></label><label>Secundario<input type="color" value="${c.s}" onchange="S.cfg.s=this.value;save();render()"></label></div></div>
+  <div class="card"><b>Icono de la app</b>
+  <div class="ph" style="margin-top:10px"><img id="ip" class="ico" alt="Vista previa del icono"><div class="mu">Así se verá en la pantalla de inicio${c.icons?'<br>✅ Icono personalizado aplicado':''}</div></div>
+  <div class="row"><label class="btn2" style="margin:0 0 10px;text-align:center">🖼️ Elegir imagen<input type="file" accept="image/*" hidden onchange="pickIcon(this)"></label><button class="btn2" style="margin-bottom:10px" onclick="S.cfg.iconSrc=S.cfg.logo;save();render()">Usar mi logo</button></div>
+  <label>Color de fondo<input type="color" value="${c.iconBg}" onchange="S.cfg.iconBg=this.value;save();prevIcon()"></label>
+  <button class="btn full" onclick="applyIcon()">Aplicar icono</button>
+  ${c.icons?'<button class="btn2 full" onclick="resetIcon()">Volver al icono original</button>':''}
+  <p class="mu">Después de aplicar el icono, desinstalá la app y volvé a instalarla para que el celular lo actualice.</p></div>
+  <div class="card"><label>Cuota mensual por defecto<input type="number" value="${c.cuota||''}" onchange="S.cfg.cuota=+this.value;save()"></label>
+  <label>Categorías (separadas por coma)<input value="${esc(c.cats)}" onchange="S.cfg.cats=this.value;save()"></label></div>
+  <div class="card"><b>Datos y copia de seguridad</b><p class="mu">Tus datos viven solo en este celular. Hacé una copia seguido y guardala en un lugar seguro.</p>
+  <div class="row" style="margin-bottom:8px"><button class="btn2" onclick="exp('al')">📄 Alumnos (Excel)</button><button class="btn2" onclick="exp('pg')">📄 Pagos (Excel)</button></div>
+  <div class="row"><button class="btn" onclick="backup()">💾 Copia de seguridad</button><label class="btn2" style="margin:0;text-align:center">Restaurar<input type="file" accept=".json,application/json" hidden onchange="restore(this)"></label></div></div>`;
+}
+async function pickLogo(i){if(!i.files[0])return;S.cfg.logo=await resize(i.files[0],256,'image/png');save();render()}
+async function pickIcon(i){if(!i.files[0])return;S.cfg.iconSrc=await resize(i.files[0],512,'image/png');save();prevIcon()}
+const csv=rows=>'\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+function exp(k){
+  if(k==='al')dl('alumnos.csv',csv([['Nombre','Estado','Edad','Peso (kg)','Categoría','Cinturón','Teléfono','Madre','Padre','Inicio','Notas']].concat(S.students.map(s=>[s.nombre,s.activo===false?'Inactivo':'Activo',s.edad,s.peso,s.cat,s.cin,s.tel,s.madre,s.padre,s.inicio,s.notas]))),'text/csv');
+  else dl('pagos.csv',csv([['Alumno','Tipo','Detalle','Período','Monto']].concat(S.students.flatMap(s=>(s.pagos||[]).map(p=>[s.nombre,p.tipo,p.concepto,p.mes,p.monto])))),'text/csv');
+}
+function backup(){dl('copia-escuela-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({students:S.students,cfg:{...S.cfg,icons:null}}),'application/json')}
+function restore(i){
+  const f=i.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.students))throw 0;localStorage.setItem(K+'-anterior',localStorage.getItem(K)||'');S.students=j.students;Object.assign(S.cfg,j.cfg||{});save();render();toast('Copia restaurada')}catch(e){toast('El archivo no es una copia válida')}};
+  r.readAsText(f);
+}
+render();
+</script></body></html>
